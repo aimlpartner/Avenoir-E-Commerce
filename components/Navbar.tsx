@@ -13,7 +13,8 @@ import BrandLogo from '@/components/BrandLogo';
 
 const NAV_LINKS = [
   { href: '/shop', label: 'Shop' },
-  { href: '/gifting', label: 'Gift Boxes & Favors' },
+  { href: '/gifting', label: 'Gift Boxes' },
+  { href: '/favors', label: 'Event Favors' },
   { href: '/corporate', label: 'Corporate Gifting' },
   { href: '/products/SB-MONTHLY-SUB', label: 'Monthly Club' },
 ];
@@ -100,7 +101,7 @@ export default function Navbar() {
         {/* Clean Primary Navigation */}
         <nav
           aria-label="Primary"
-          className="hidden lg:flex items-center gap-8 xl:gap-10 absolute left-1/2 -translate-x-1/2 inset-y-0 h-full z-20"
+          className="hidden lg:flex items-center gap-6 xl:gap-8 absolute left-1/2 -translate-x-1/2 inset-y-0 h-full z-20"
         >
           {NAV_LINKS.map((link) => {
             const isActive = pathname === link.href;

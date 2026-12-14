@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingBag, CheckCircle2, ChevronRight, ArrowRight } from 'lucide-react';
+import { ShoppingBag, CheckCircle2, ChevronRight, ArrowRight, MapPin } from 'lucide-react';
 import { getProductById, ProductVariant, formatPrice } from '@/lib/products';
 import { useCart } from '@/context/CartContext';
 import BrandLogo from '@/components/BrandLogo';
@@ -12,20 +12,12 @@ export default function GiftingClient() {
   const { addToCart } = useCart();
 
   const holidayProduct = getProductById('SB-HOLIDAY-BOX')!;
-  const favorProduct = getProductById('SB-FAVOR-GIFTS')!;
   const holidayGallery = holidayProduct.galleryImages || [holidayProduct.imageUrl];
 
   const [holidayVariant, setHolidayVariant] = useState<ProductVariant>(holidayProduct.variants[0]);
   const [activeHolidayImage, setActiveHolidayImage] = useState<string>(holidayProduct.imageUrl);
   const [holidayNote, setHolidayNote] = useState('');
   const [holidayAdded, setHolidayAdded] = useState(false);
-
-  const [favorOccasion, setFavorOccasion] = useState<'Wedding' | 'Party' | 'Special Event'>(
-    'Wedding'
-  );
-  const [favorVariant, setFavorVariant] = useState<ProductVariant>(favorProduct.variants[1]);
-  const [favorTagText, setFavorTagText] = useState('');
-  const [favorAdded, setFavorAdded] = useState(false);
 
   const handleSelectHolidayVariant = (v: ProductVariant) => {
     setHolidayVariant(v);
@@ -40,15 +32,6 @@ export default function GiftingClient() {
     setTimeout(() => setHolidayAdded(false), 2500);
   };
 
-  const handleAddFavors = () => {
-    const note = favorTagText.trim()
-      ? `${favorOccasion} Favors · Tag: "${favorTagText.trim()}"`
-      : `${favorOccasion} Favors`;
-    addToCart(favorProduct, 1, favorVariant, note);
-    setFavorAdded(true);
-    setTimeout(() => setFavorAdded(false), 2500);
-  };
-
   return (
     <div className="py-8 sm:py-12 px-4 sm:px-8 xl:px-12 2xl:px-16 w-full max-w-(--breakpoint-2xl) 2xl:max-w-[1720px] mx-auto space-y-16 text-left">
       {/* Breadcrumbs */}
@@ -61,27 +44,27 @@ export default function GiftingClient() {
           Shop
         </Link>
         <ChevronRight size={12} />
-        <span className="text-stone-900 font-semibold">Gift Boxes &amp; Favors</span>
+        <span className="text-stone-900 font-semibold">Holiday Gift Boxes</span>
       </nav>
 
       {/* Open Header */}
       <div className="pb-8 border-b border-stone-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold tracking-wider text-[#5B8E33] uppercase block mb-1.5">
-            Seasonal Boxes &amp; Celebrations
+            Seasonal Gift Boxes
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-stone-900 tracking-tight">
-            Holiday Boxes &amp; Favor Gifts
+            Holiday Special Gift Boxes
           </h1>
           <p className="text-sm sm:text-base text-stone-500 font-serif mt-2 max-w-xl">
-            Gift-ready raw wildflower honey from Basking Ridge for holidays, weddings, parties, and
-            family celebrations.
+            Gift-ready seasonal raw wildflower honey from Basking Ridge, dressed with festive
+            ribbon and holiday tags for Christmas, Thanksgiving, and New Year.
           </p>
         </div>
         <BrandLogo variant="seal" className="self-start sm:self-end" />
       </div>
 
-      {/* Section 1: Holiday Special Gift Box — Open 2-Column Layout */}
+      {/* Holiday Special Gift Box — Open 2-Column Layout */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <div className="lg:col-span-5 space-y-3">
           <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#FDF9E4]">
@@ -185,171 +168,86 @@ export default function GiftingClient() {
             />
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="font-serif text-3xl font-semibold text-stone-900">
-                ${holidayVariant.price.toFixed(2)}
-              </span>
-              <span className="text-xs text-stone-500 block">{holidayVariant.weight}</span>
+          <div className="pt-2 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="font-serif text-3xl font-semibold text-stone-900">
+                  ${holidayVariant.price.toFixed(2)}
+                </span>
+                <span className="text-xs text-stone-500 block">{holidayVariant.weight}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddHoliday}
+                className="py-3.5 px-8 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white font-semibold text-xs uppercase tracking-wider transition cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                {holidayAdded ? <CheckCircle2 size={16} /> : <ShoppingBag size={16} />}
+                <span>{holidayAdded ? 'Added to Bag' : 'Add Gift Box to Bag'}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAddHoliday}
-              className="py-3.5 px-8 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white font-semibold text-xs uppercase tracking-wider transition cursor-pointer inline-flex items-center justify-center gap-2"
-            >
-              {holidayAdded ? <CheckCircle2 size={16} /> : <ShoppingBag size={16} />}
-              <span>{holidayAdded ? 'Added to Bag' : 'Add Gift Box to Bag'}</span>
-            </button>
-          </div>
-        </div>
-      </section>
 
-      {/* Section 2: Favor Gifts — Open 2-Column Layout separated by Hairline */}
-      <section className="pt-14 border-t border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        <div className="lg:col-span-5">
-          <div className="relative aspect-4/3 w-full rounded-xl overflow-hidden bg-[#FDF9E4]">
-            <Image
-              src={favorProduct.imageUrl}
-              alt={favorProduct.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              className="object-cover object-center"
-            />
-          </div>
-        </div>
-
-        <div className="lg:col-span-7 space-y-6">
-          <div className="space-y-2">
-            <span className="text-xs uppercase tracking-wider text-[#5B8E33] font-semibold block">
-              Wedding &bull; Party &bull; Events
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-stone-900">
-              {favorProduct.name}
-            </h2>
-            <p className="text-sm text-stone-600 leading-relaxed max-w-xl">
-              {favorProduct.description}
+            <p className="text-xs text-stone-500 flex items-center gap-1.5">
+              <MapPin size={13} className="text-[#5B8E33] shrink-0" />
+              <span>
+                Local pickup only at Madisonville Apiary, Basking Ridge, NJ &mdash; choose your
+                pickup time slot at checkout.
+              </span>
             </p>
           </div>
-
-          {/* Occasion Tabs */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
-              Occasion
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {(['Wedding', 'Party', 'Special Event'] as const).map((occ) => (
-                <button
-                  key={occ}
-                  type="button"
-                  onClick={() => setFavorOccasion(occ)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
-                    favorOccasion === occ
-                      ? 'bg-[#8B6FE0] text-white'
-                      : 'bg-[#F5F1FD] text-stone-700 hover:bg-[#EAE2FB] hover:text-[#6E52C4]'
-                  }`}
-                >
-                  {occ}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Pack Size — Clean Hairline Radio List */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
-              Pack Quantity
-            </span>
-            <div className="divide-y divide-stone-200 border-y border-stone-200">
-              {favorProduct.variants.map((v) => {
-                const selected = favorVariant.id === v.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setFavorVariant(v)}
-                    className={`w-full py-3.5 px-2 text-left transition cursor-pointer flex items-center justify-between gap-4 ${
-                      selected ? 'bg-[#F5F1FD]' : 'hover:bg-[#FDF9E4]/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                          selected ? 'border-[#8B6FE0]' : 'border-stone-300'
-                        }`}
-                      >
-                        {selected && <span className="w-2 h-2 rounded-full bg-[#8B6FE0]" />}
-                      </span>
-                      <span className="text-sm font-medium text-stone-900">{v.label}</span>
-                    </div>
-                    <span className="text-sm font-semibold text-stone-900 shrink-0">
-                      {formatPrice(v.price)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Custom Tag Underline Input */}
-          <div>
-            <label
-              htmlFor="favor-tag-text"
-              className="text-xs font-medium text-stone-600 block mb-1.5"
-            >
-              Custom Tag Text (Optional)
-            </label>
-            <input
-              id="favor-tag-text"
-              type="text"
-              maxLength={80}
-              value={favorTagText}
-              onChange={(e) => setFavorTagText(e.target.value)}
-              placeholder="e.g. Sweetest Thank You · Maya & Daniel · June 14"
-              className="w-full py-2 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
-            />
-          </div>
-
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="font-serif text-3xl font-semibold text-stone-900">
-                ${favorVariant.price.toFixed(2)}
-              </span>
-              <span className="text-xs text-stone-500 block">{favorVariant.weight}</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleAddFavors}
-              className="py-3.5 px-8 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white font-semibold text-xs uppercase tracking-wider transition cursor-pointer inline-flex items-center justify-center gap-2"
-            >
-              {favorAdded ? <CheckCircle2 size={16} /> : <ShoppingBag size={16} />}
-              <span>{favorAdded ? 'Added to Bag' : 'Add Favor Pack to Bag'}</span>
-            </button>
-          </div>
         </div>
       </section>
 
-      {/* Corporate Callout — Simple Hairline Footer Row */}
-      <section className="pt-12 border-t border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#5B8E33] block">
-            Business &amp; Client Gifting
-          </span>
-          <h3 className="font-serif text-2xl sm:text-3xl font-normal text-stone-900">
-            Personalized Corporate Glass Bottles &amp; Jars
-          </h3>
-          <p className="text-sm text-stone-500 font-serif max-w-xl">
-            Add your company name and thank-you message to our clear glass honey jars and bottles.
-          </p>
-        </div>
+      {/* Explore More Gifting — Compact 2-Column Link Strip */}
+      <section className="pt-12 border-t border-stone-200 space-y-6">
+        <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
+          Explore More Gifting
+        </span>
 
-        <Link
-          href="/corporate"
-          prefetch={true}
-          className="px-6 py-3 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider transition shrink-0 inline-flex items-center gap-2"
-        >
-          <span>Corporate Gifting</span>
-          <ArrowRight size={14} />
-        </Link>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 md:pb-0 md:pr-8 border-b md:border-b-0 md:border-r border-stone-200">
+            <div className="space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5B8E33] block">
+                Weddings, Parties &amp; Celebrations
+              </span>
+              <h3 className="font-serif text-2xl font-normal text-stone-900">
+                Custom Event Favors
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-500 font-serif">
+                Order 1/2 lb or 1 lb custom-tagged favor jars in any quantity.
+              </p>
+            </div>
+            <Link
+              href="/favors"
+              prefetch={true}
+              className="px-5 py-2.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider transition shrink-0 inline-flex items-center gap-1.5 self-start sm:self-center"
+            >
+              <span>Event Favors</span>
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5B8E33] block">
+                Business &amp; Client Gifting
+              </span>
+              <h3 className="font-serif text-2xl font-normal text-stone-900">
+                Personalized Corporate Glass
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-500 font-serif">
+                Add your company name and message in any custom quantity.
+              </p>
+            </div>
+            <Link
+              href="/corporate"
+              prefetch={true}
+              className="px-5 py-2.5 rounded-md bg-[#F5F1FD] hover:bg-[#EAE2FB] text-[#6E52C4] text-xs font-semibold uppercase tracking-wider transition shrink-0 inline-flex items-center gap-1.5 self-start sm:self-center"
+            >
+              <span>Corporate Gifting</span>
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -18,7 +18,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const defaultVariant = product.variants[0];
   const isInstantAdd =
     product.variants.length === 1 && !product.allowsCustomNote && !product.isCustomOrder;
-  const cardHref = product.isCustomOrder ? '/corporate' : `/products/${product.id}`;
+  const cardHref = product.customHref || `/products/${product.id}`;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -127,7 +127,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </button>
       ) : product.isCustomOrder ? (
         <Link
-          href="/corporate"
+          href={cardHref}
           prefetch={true}
           className="mt-3 py-2.5 px-3 rounded-md bg-[#F5F1FD] hover:bg-[#EAE2FB] text-[#6E52C4] text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center"
         >

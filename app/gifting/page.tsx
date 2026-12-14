@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import GiftingClient from './GiftingClient';
 
 export const metadata: Metadata = {
-  title: 'Holiday Gift Boxes & Event Favors',
+  title: 'Holiday Special Gift Boxes',
   description:
-    'Shop Singing Bee Holiday Special Gift Boxes (Christmas, Thanksgiving, New Year) and custom-tagged Favor Gifts for weddings, parties, and events.',
+    'Shop Singing Bee Holiday Special Gift Boxes for Christmas, Thanksgiving, New Year, and 3-Jar Holiday Boxes — ready for local pickup at Madisonville Apiary, Basking Ridge, NJ.',
   openGraph: {
-    title: 'Holiday Gift Boxes & Event Favors | Singing Bee Honey',
+    title: 'Holiday Special Gift Boxes | Singing Bee Honey',
     description:
-      'Holiday honey gift boxes for Christmas, Thanksgiving, and New Year plus mini honey favor jars for weddings and parties.',
+      'Gift-ready seasonal raw wildflower honey boxes for Christmas, Thanksgiving, and New Year.',
     images: ['/media/brand/singing-bee-logo.png'],
   },
 };

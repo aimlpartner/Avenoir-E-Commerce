@@ -79,7 +79,7 @@ export default function Footer() {
             </span>
             <ul className="space-y-2 font-serif text-xs">
               <li>
-                <Link href="/products/SB-FAVOR-GIFTS" prefetch={true} className="hover:text-[#F0E454] transition">
+                <Link href="/favors" prefetch={true} className="hover:text-[#F0E454] transition">
                   Favor Gifts (Events)
                 </Link>
               </li>

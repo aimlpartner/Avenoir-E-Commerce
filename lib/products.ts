@@ -20,6 +20,7 @@ export interface ProductItem {
   isMainProduct: boolean;
   isSubscription?: boolean;
   isCustomOrder?: boolean;
+  customHref?: string;
   sizeBadge?: string;
   price: number;
   maxPrice?: number;
@@ -305,43 +306,38 @@ export const PRODUCTS: ProductItem[] = [
     id: 'SB-FAVOR-GIFTS',
     name: 'Favor Gifts (Wedding / Party / Events)',
     shortName: 'Favor Gifts',
-    subtitle: 'Mini Honey Jars for Weddings, Parties & Events',
+    subtitle: 'Custom-Tagged 1/2 lb & 1 lb Honey Favor Jars · Any Quantity',
     category: 'gifts',
     categoryLabel: 'Event Favors',
     isMainProduct: false,
-    price: 64.0,
-    maxPrice: 230.0,
+    isCustomOrder: true,
+    customHref: '/favors',
+    price: 8.99,
+    maxPrice: 17.99,
     description:
-      'Mini hexagon glass honey favor jars filled with our raw wildflower honey and finished with wooden dippers, twine, and personalized tags for weddings, showers, and parties.',
+      'Glass honey favor jars filled with our raw wildflower honey and finished with wooden dippers, twine, and personalized tags for weddings, showers, parties, and celebrations.',
     details: [
-      'Filled with pure Basking Ridge raw wildflower honey',
-      'Includes twine tie, mini wooden dipper, and personalized event tags',
-      'Available in packs of 12, 24, or 50 mini glass favor jars',
-      'Prepared fresh to order — please allow 5–7 business days before your event',
+      'Choose 1/2 lb ($8.99/jar) or 1 lb ($17.99/jar) glass favor jars',
+      'Includes twine tie, wooden dipper, and personalized event tags',
+      'Order any custom quantity your guest list requires — no fixed bulk pack',
+      'Prepared fresh to order for local pickup at Madisonville Apiary, Basking Ridge, NJ',
     ],
     variants: [
       {
-        id: 'favor-12',
-        label: 'Party Pack — 12 Favor Jars',
-        shortLabel: '12 Jars',
-        price: 64.0,
-        weight: '12 mini hexagon glass jars',
+        id: 'favor-half-lb',
+        label: '1/2 lb Personalized Favor Jar (8 oz)',
+        shortLabel: '1/2 lb (8 oz)',
+        price: 8.99,
+        weight: '8 oz (1/2 lb) per custom favor jar',
+        imageUrl: '/media/products/beeproduct_favorgifting.jpeg',
       },
       {
-        id: 'favor-24',
-        label: 'Wedding Pack — 24 Favor Jars',
-        shortLabel: '24 Jars',
-        price: 120.0,
-        weight: '24 mini hexagon glass jars',
-        badge: 'Popular',
-      },
-      {
-        id: 'favor-50',
-        label: 'Event Pack — 50 Favor Jars',
-        shortLabel: '50 Jars',
-        price: 230.0,
-        weight: '50 mini hexagon glass jars',
-        badge: 'Best Value',
+        id: 'favor-one-lb',
+        label: '1 lb Personalized Favor Jar (16 oz)',
+        shortLabel: '1 lb (16 oz)',
+        price: 17.99,
+        weight: '16 oz (1 lb) per custom favor jar',
+        imageUrl: '/media/products/beeproduct_favorgifting.jpeg',
       },
     ],
     imageUrl: '/media/products/beeproduct_favorgifting.jpeg',
@@ -407,6 +403,7 @@ export const PRODUCTS: ProductItem[] = [
     categoryLabel: 'Corporate',
     isMainProduct: false,
     isCustomOrder: true,
+    customHref: '/corporate',
     price: 8.99,
     maxPrice: 17.99,
     description:

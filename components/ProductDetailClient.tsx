@@ -403,6 +403,15 @@ export default function ProductDetailClient({
                 </Link>
               </p>
             )}
+
+            {product.id === 'SB-FAVOR-GIFTS' && (
+              <p className="text-xs text-stone-500">
+                Want to select an occasion and preview your custom tag?{' '}
+                <Link href="/favors" className="text-[#7A5CD6] font-semibold hover:underline">
+                  Event Favors Page &rarr;
+                </Link>
+              </p>
+            )}
           </div>
 
           {/* Details */}

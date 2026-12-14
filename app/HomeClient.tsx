@@ -115,7 +115,7 @@ export default function HomeClient() {
               </Link>
 
               <Link
-                href="/products/SB-FAVOR-GIFTS"
+                href="/favors"
                 prefetch={true}
                 className="group relative flex-1 min-h-[120px] sm:min-h-[150px] w-full rounded-xl overflow-hidden bg-stone-900 shadow-lg"
                 aria-label="Shop Wedding, Party and Event Favor Gifts"
@@ -221,11 +221,11 @@ export default function HomeClient() {
             Favors, Kids &amp; Corporate
           </h2>
           <Link
-            href="/gifting"
+            href="/favors"
             prefetch={true}
             className="text-xs sm:text-sm font-medium text-stone-700 hover:text-[#7A5CD6] flex items-center gap-1.5 transition shrink-0 group font-serif"
           >
-            <span>Gift Boxes &amp; Favors</span>
+            <span>Event Favors</span>
             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

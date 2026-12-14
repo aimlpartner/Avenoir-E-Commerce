@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { PRODUCTS } from '@/lib/products';
 
-const PRIMARY_ROUTES = ['/', '/shop', '/gifting', '/corporate', '/cart'];
+const PRIMARY_ROUTES = ['/', '/shop', '/gifting', '/favors', '/corporate', '/cart'];
 
 export default function RoutePreheater() {
   const router = useRouter();

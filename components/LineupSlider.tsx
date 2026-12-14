@@ -54,7 +54,7 @@ const SLIDES: SlideItem[] = [
     title: 'Wedding, Party & Event Favors',
     subtitle: 'Mini hexagon honey jars with wooden dippers and personalized guest tags.',
     ctaLabel: 'Shop Favor Gifts',
-    ctaHref: '/products/SB-FAVOR-GIFTS',
+    ctaHref: '/favors',
     images: [
       {
         src: '/media/products/beeproduct_favorgifting.jpeg',
