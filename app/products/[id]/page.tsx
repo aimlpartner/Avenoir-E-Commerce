@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getProductById, getRelatedProducts, PRODUCTS } from '@/lib/products';
 import ProductDetailClient from '@/components/ProductDetailClient';
 
@@ -37,6 +37,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params;
+
+  if (id === 'SB-JAR-SINGLE') {
+    redirect('/shop?cat=jars');
+  }
+
   const product = getProductById(id);
 
   if (!product) {

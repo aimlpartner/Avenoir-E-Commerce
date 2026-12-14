@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, CheckCircle2, ChevronRight, ArrowRight } from 'lucide-react';
-import { getProductById, ProductVariant } from '@/lib/products';
+import { getProductById, ProductVariant, formatPrice } from '@/lib/products';
 import { useCart } from '@/context/CartContext';
 import BrandLogo from '@/components/BrandLogo';
 
@@ -158,7 +158,7 @@ export default function GiftingClient() {
                       <span className="text-sm font-medium text-stone-900">{v.label}</span>
                     </div>
                     <span className="text-sm font-semibold text-stone-900 shrink-0">
-                      ${v.price.toFixed(0)}
+                      {formatPrice(v.price)}
                     </span>
                   </button>
                 );
@@ -282,7 +282,7 @@ export default function GiftingClient() {
                       <span className="text-sm font-medium text-stone-900">{v.label}</span>
                     </div>
                     <span className="text-sm font-semibold text-stone-900 shrink-0">
-                      ${v.price.toFixed(0)}
+                      {formatPrice(v.price)}
                     </span>
                   </button>
                 );

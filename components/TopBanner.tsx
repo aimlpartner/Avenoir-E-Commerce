@@ -16,7 +16,7 @@ export default function TopBanner() {
             <BrandLogo variant="mark" className="w-5 h-5" />
           </span>
           <p className="font-serif tracking-wide text-xs text-stone-100">
-            Raw Wildflower Honey &bull; Madisonville Apiary, Basking Ridge, NJ &bull; Free Shipping Over $60
+            Raw Wildflower Honey &bull; Madisonville Apiary, Basking Ridge, NJ &bull; Local Pickup Only · Choose Your Pickup Time Slot
           </p>
         </div>
         <div className="hidden lg:flex items-center gap-4 text-[11px] text-stone-300 tracking-wider uppercase font-medium">

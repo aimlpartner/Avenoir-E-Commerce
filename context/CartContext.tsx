@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProductItem, ProductVariant } from '@/lib/products';
+import { PICKUP_TIME_SLOTS } from '@/lib/pickupSlots';
 
 export interface CartItem {
   id: string;
@@ -30,12 +31,15 @@ interface CartContextType {
   setIsCartOpen: (open: boolean) => void;
   cartCount: number;
   cartSubtotal: number;
-  freeShippingThreshold: number;
+  pickupDate: string;
+  setPickupDate: (date: string) => void;
+  pickupTimeSlot: string;
+  setPickupTimeSlot: (slotId: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'singing_bee_cart_v2';
+const STORAGE_KEY = 'singing_bee_cart_v3';
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -56,6 +60,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return [];
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [pickupDate, setPickupDate] = useState('');
+  const [pickupTimeSlot, setPickupTimeSlot] = useState(PICKUP_TIME_SLOTS[0].id);
 
   useEffect(() => {
     try {
@@ -138,7 +144,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const freeShippingThreshold = 60.0;
 
   return (
     <CartContext.Provider
@@ -152,7 +157,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setIsCartOpen,
         cartCount,
         cartSubtotal,
-        freeShippingThreshold,
+        pickupDate,
+        setPickupDate,
+        pickupTimeSlot,
+        setPickupTimeSlot,
       }}
     >
       {children}

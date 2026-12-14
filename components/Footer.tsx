@@ -45,8 +45,13 @@ export default function Footer() {
             </span>
             <ul className="space-y-2 font-serif text-xs">
               <li>
-                <Link href="/products/SB-JAR-SINGLE" prefetch={true} className="hover:text-[#F0E454] transition">
-                  1 Jar (1/2 lb &amp; 1 lb)
+                <Link href="/products/SB-JAR-HALF-LB" prefetch={true} className="hover:text-[#F0E454] transition">
+                  1/2 lb Honey Jar ($8.99)
+                </Link>
+              </li>
+              <li>
+                <Link href="/products/SB-JAR-ONE-LB" prefetch={true} className="hover:text-[#F0E454] transition">
+                  1 lb Honey Jar ($17.99)
                 </Link>
               </li>
               <li>

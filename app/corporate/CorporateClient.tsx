@@ -3,18 +3,21 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronRight, ShoppingBag, CheckCircle2, Send } from 'lucide-react';
-import { getProductById, ProductVariant } from '@/lib/products';
+import { ChevronRight, ShoppingBag, CheckCircle2, Send, Minus, Plus } from 'lucide-react';
+import { getProductById, ProductVariant, formatPrice } from '@/lib/products';
 import { useCart } from '@/context/CartContext';
 import BrandLogo from '@/components/BrandLogo';
+
+const QUICK_QUANTITIES = [12, 25, 50, 100];
 
 export default function CorporateClient() {
   const { addToCart } = useCart();
   const corporateProduct = getProductById('SB-CORPORATE-GLASS')!;
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(
-    corporateProduct.variants[1]
+    corporateProduct.variants[1] || corporateProduct.variants[0]
   );
+  const [quantityInput, setQuantityInput] = useState('12');
   const [companyName, setCompanyName] = useState('');
   const [labelMessage, setLabelMessage] = useState('Thank you for a wonderful year!');
   const [addedSuccess, setAddedSuccess] = useState(false);
@@ -25,11 +28,19 @@ export default function CorporateClient() {
   const [inquiryNotes, setInquiryNotes] = useState('');
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
 
+  const parsedQty = Math.max(1, parseInt(quantityInput, 10) || 1);
+  const total = selectedVariant.price * parsedQty;
+
+  const handleStepQty = (delta: number) => {
+    const next = Math.max(1, parsedQty + delta);
+    setQuantityInput(String(next));
+  };
+
   const handleAddToBag = () => {
     const customLabel = companyName.trim()
       ? `${companyName.trim()} — "${labelMessage.trim()}"`
       : labelMessage.trim() || 'Personalized Corporate Label';
-    addToCart(corporateProduct, 1, selectedVariant, customLabel);
+    addToCart(corporateProduct, parsedQty, selectedVariant, customLabel);
     setAddedSuccess(true);
     setTimeout(() => setAddedSuccess(false), 2500);
   };
@@ -112,63 +123,120 @@ export default function CorporateClient() {
               Configure Your Glass Bottle / Jar Order
             </h2>
             <p className="text-sm text-stone-500">
-              Select a glass pack size and enter your custom front label text.
+              Choose 1/2 lb or 1 lb jars, enter any quantity you need, and personalize your label.
             </p>
           </div>
 
-          {/* 1. Pack Size — Clean Hairline Radio List (Not Heavy Boxes) */}
-          <div className="space-y-3">
+          {/* 1. Select Jar Size — Segmented Switch Buttons */}
+          <div className="space-y-2.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
-              1. Select Glass Pack
+              1. Select Jar Size
             </span>
-            <div className="divide-y divide-stone-200 border-y border-stone-200">
+            <div
+              role="radiogroup"
+              aria-label="Jar Size"
+              className="p-1.5 rounded-xl bg-[#F5F1FD] border border-[#DFD5F7] grid grid-cols-2 gap-1.5"
+            >
               {corporateProduct.variants.map((variant) => {
                 const selected = selectedVariant.id === variant.id;
                 return (
                   <button
                     key={variant.id}
                     type="button"
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() => setSelectedVariant(variant)}
-                    className={`w-full py-4 px-2 text-left transition cursor-pointer flex items-center justify-between gap-4 ${
-                      selected ? 'bg-[#F5F1FD]' : 'hover:bg-[#FDF9E4]/60'
+                    className={`py-3 px-4 rounded-lg text-left transition cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 ${
+                      selected
+                        ? 'bg-[#8B6FE0] text-white shadow-xs'
+                        : 'bg-transparent text-stone-700 hover:bg-white/70'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                          selected ? 'border-[#8B6FE0]' : 'border-stone-300'
-                        }`}
-                      >
-                        {selected && <span className="w-2 h-2 rounded-full bg-[#8B6FE0]" />}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="text-sm font-semibold text-stone-900 block">
-                          {variant.label}
-                        </span>
-                        <span className="text-xs text-stone-500 block">{variant.weight}</span>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="text-base font-semibold text-stone-900 block">
-                        ${variant.price.toFixed(0)}
-                      </span>
-                      {variant.badge && (
-                        <span className="text-[11px] font-semibold text-[#5B8E33]">
-                          {variant.badge}
-                        </span>
-                      )}
-                    </div>
+                    <span className="text-sm font-semibold">{variant.shortLabel}</span>
+                    <span
+                      className={`text-xs font-semibold ${
+                        selected ? 'text-[#F0E454]' : 'text-[#6E52C4]'
+                      }`}
+                    >
+                      {formatPrice(variant.price)} / jar
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 2. Personalization — Clean Underline Inputs */}
+          {/* 2. Enter Custom Quantity */}
+          <div className="space-y-3">
+            <label
+              htmlFor="corp-quantity"
+              className="text-xs font-semibold uppercase tracking-wider text-stone-500 block"
+            >
+              2. Enter Quantity
+            </label>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center border border-stone-300 rounded-md h-11 px-1.5 bg-white">
+                <button
+                  type="button"
+                  onClick={() => handleStepQty(-1)}
+                  className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={15} />
+                </button>
+                <input
+                  id="corp-quantity"
+                  type="number"
+                  min={1}
+                  max={10000}
+                  inputMode="numeric"
+                  value={quantityInput}
+                  onChange={(e) => setQuantityInput(e.target.value)}
+                  onBlur={() => setQuantityInput(String(parsedQty))}
+                  className="w-16 text-center text-sm font-semibold text-stone-900 bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleStepQty(1)}
+                  className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {QUICK_QUANTITIES.map((qty) => {
+                  const isMatch = parsedQty === qty;
+                  return (
+                    <button
+                      key={qty}
+                      type="button"
+                      onClick={() => setQuantityInput(String(qty))}
+                      className={`px-3 py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
+                        isMatch
+                          ? 'bg-[#8B6FE0] text-white shadow-2xs'
+                          : 'bg-[#F5F1FD] text-stone-700 hover:bg-[#EAE2FB] hover:text-[#6E52C4]'
+                      }`}
+                    >
+                      {qty} jars
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p className="text-xs text-stone-500">
+              {parsedQty} &times; {selectedVariant.shortLabel} @ {formatPrice(selectedVariant.price)}{' '}
+              each
+            </p>
+          </div>
+
+          {/* 3. Personalization — Clean Underline Inputs */}
           <div className="space-y-5">
             <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
-              2. Personalize Your Label
+              3. Personalize Your Label
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -213,9 +281,9 @@ export default function CorporateClient() {
           {/* Add to Bag Row */}
           <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-stone-200">
             <div>
-              <span className="text-xs text-stone-500 block">Total</span>
+              <span className="text-xs text-stone-500 block">Total ({parsedQty} jars)</span>
               <span className="font-serif text-3xl font-semibold text-stone-900">
-                ${selectedVariant.price.toFixed(2)}
+                ${total.toFixed(2)}
               </span>
             </div>
 
@@ -226,9 +294,7 @@ export default function CorporateClient() {
             >
               {addedSuccess ? <CheckCircle2 size={16} /> : <ShoppingBag size={16} />}
               <span>
-                {addedSuccess
-                  ? 'Added to Bag'
-                  : `Add to Bag • $${selectedVariant.price.toFixed(0)}`}
+                {addedSuccess ? 'Added to Bag' : `Add to Bag • $${total.toFixed(2)}`}
               </span>
             </button>
           </div>
@@ -245,8 +311,8 @@ export default function CorporateClient() {
             Need a Custom Quote or Logo File?
           </h2>
           <p className="text-sm text-stone-600 leading-relaxed">
-            Ordering 50+ glass bottles, adding your company logo, or shipping to multiple client
-            addresses? Send a quick note and we&apos;ll reply within 1 business day.
+            Ordering 50+ glass bottles, adding your company logo, or scheduling a bulk local pickup?
+            Send a quick note and we&apos;ll reply within 1 business day.
           </p>
           <p className="text-xs text-stone-500 pt-1">
             hello@singingbeehoney.com &bull; Basking Ridge, NJ
@@ -307,7 +373,7 @@ export default function CorporateClient() {
                 rows={3}
                 value={inquiryNotes}
                 onChange={(e) => setInquiryNotes(e.target.value)}
-                placeholder="Target delivery date, jar size (1/2 lb or 1 lb), and custom logo details..."
+                placeholder="Target pickup date, jar size (1/2 lb or 1 lb), and custom logo details..."
                 className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0] resize-none"
               />
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -9,11 +9,20 @@ import {
   Minus,
   ArrowRight,
   ShieldCheck,
-  Truck,
+  MapPin,
+  Clock,
+  Calendar,
   CheckCircle2,
   ChevronRight,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import {
+  PICKUP_LOCATION,
+  PICKUP_TIME_SLOTS,
+  getUpcomingPickupDates,
+  formatPickupDate,
+  getLocalIsoDate,
+} from '@/lib/pickupSlots';
 import BrandLogo from '@/components/BrandLogo';
 
 export default function CartClient() {
@@ -23,27 +32,43 @@ export default function CartClient() {
     removeFromCart,
     clearCart,
     cartSubtotal,
-    freeShippingThreshold,
+    pickupDate,
+    setPickupDate,
+    pickupTimeSlot,
+    setPickupTimeSlot,
   } = useCart();
+
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const [checkoutComplete, setCheckoutComplete] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerName, setCustomerName] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [confirmedPickupDate, setConfirmedPickupDate] = useState('');
+  const [confirmedPickupSlot, setConfirmedPickupSlot] = useState('');
   const [isGift, setIsGift] = useState(false);
   const [giftRecipientName, setGiftRecipientName] = useState('');
   const [giftNote, setGiftNote] = useState('');
 
-  const progress = Math.min(100, Math.round((cartSubtotal / freeShippingThreshold) * 100));
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - cartSubtotal);
-  const shippingCost = remainingForFreeShipping === 0 || cartItems.length === 0 ? 0 : 8.0;
-  const finalTotal = cartSubtotal + shippingCost;
+  const upcomingDates = useMemo(() => (isClient ? getUpcomingPickupDates(6) : []), [isClient]);
+  const minDateIso = useMemo(() => (isClient ? getLocalIsoDate(new Date()) : ''), [isClient]);
+  const activePickupDate = pickupDate || upcomingDates[0]?.iso || '';
+  const selectedSlot =
+    PICKUP_TIME_SLOTS.find((slot) => slot.id === pickupTimeSlot) || PICKUP_TIME_SLOTS[0];
+  const finalTotal = cartSubtotal;
 
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!activePickupDate || !selectedSlot) return;
     const randomOrder = `SB-${Math.floor(10000 + Math.random() * 90000)}`;
     setOrderNumber(randomOrder);
+    setConfirmedPickupDate(formatPickupDate(activePickupDate));
+    setConfirmedPickupSlot(selectedSlot.label);
     setCheckoutComplete(true);
     clearCart();
   };
@@ -56,27 +81,34 @@ export default function CartClient() {
         </div>
         <CheckCircle2 size={32} className="text-[#78B448] mx-auto" />
         <h1 className="font-serif text-3xl sm:text-4xl font-normal text-stone-900">
-          Thank You for Your Order
+          Pickup Order Confirmed
         </h1>
         <p className="text-sm text-stone-600 leading-relaxed max-w-md mx-auto">
-          Order <strong className="font-semibold text-stone-900">#{orderNumber}</strong> has been
-          received. A confirmation will be sent to{' '}
-          <span className="font-medium text-stone-900">{customerEmail || 'your email'}</span>.
+          Order <strong className="font-semibold text-stone-900">#{orderNumber}</strong> is reserved
+          for local pickup. A confirmation will be sent to{' '}
+          <span className="font-medium text-stone-900">{customerEmail || 'your email'}</span>. Come
+          pick up your honey anytime within your selected window.
         </p>
 
-        <div className="py-4 border-y border-stone-200 text-left text-xs space-y-2 max-w-md mx-auto">
-          <div className="flex justify-between text-stone-600">
-            <span>Packed &amp; Shipped From</span>
-            <span className="font-semibold text-stone-900">Basking Ridge, NJ</span>
+        <div className="py-4 border-y border-stone-200 text-left text-xs space-y-2.5 max-w-md mx-auto">
+          <div className="flex justify-between gap-4 text-stone-600">
+            <span>Pickup Location</span>
+            <span className="font-semibold text-stone-900 text-right">
+              Madisonville Apiary, Basking Ridge, NJ
+            </span>
           </div>
-          <div className="flex justify-between text-stone-600">
-            <span>Estimated Delivery</span>
-            <span className="font-semibold text-stone-900">2 – 4 Business Days</span>
+          <div className="flex justify-between gap-4 text-stone-600">
+            <span>Pickup Date</span>
+            <span className="font-semibold text-stone-900 text-right">{confirmedPickupDate}</span>
+          </div>
+          <div className="flex justify-between gap-4 text-stone-600">
+            <span>Pickup Time Slot</span>
+            <span className="font-semibold text-[#7A5CD6] text-right">{confirmedPickupSlot}</span>
           </div>
           {isGift && (
-            <div className="flex justify-between text-stone-600 pt-2 border-t border-stone-100">
+            <div className="flex justify-between gap-4 text-stone-600 pt-2 border-t border-stone-100">
               <span>Gift Recipient</span>
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-stone-900 text-right">
                 {giftRecipientName || 'Gift Note Included'}
               </span>
             </div>
@@ -158,22 +190,17 @@ export default function CartClient() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left: Open Items List */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Minimal Shipping Progress Bar */}
-            <div className="space-y-2 pb-4 border-b border-stone-200">
-              <div className="flex items-center justify-between text-xs text-stone-700">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Truck size={14} className="text-[#5B8E33]" />
-                  {remainingForFreeShipping > 0
-                    ? `Add $${remainingForFreeShipping.toFixed(2)} more for free shipping (over $60)`
-                    : 'Free shipping unlocked'}
-                </span>
-                <span className="font-semibold text-[#5B8E33]">{progress}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-[#EAF4E2] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#78B448] rounded-full transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
+            {/* Local Pickup Only Notice */}
+            <div className="pb-4 border-b border-stone-200 flex items-start gap-3">
+              <MapPin size={17} className="text-[#5B8E33] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="text-xs sm:text-sm font-semibold text-stone-900">
+                  Local Pickup Only &mdash; {PICKUP_LOCATION}
+                </p>
+                <p className="text-xs text-stone-500">
+                  Delivery is currently unavailable. Select your preferred pickup date and time slot
+                  on the right, then stop by during your window.
+                </p>
               </div>
             </div>
 
@@ -287,10 +314,8 @@ export default function CartClient() {
                 <span className="font-medium text-stone-900">${cartSubtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Shipping</span>
-                <span className="font-medium text-stone-900">
-                  {shippingCost === 0 ? 'Free' : `$${shippingCost.toFixed(2)}`}
-                </span>
+                <span>Local Pickup (Basking Ridge, NJ)</span>
+                <span className="font-semibold text-[#5B8E33]">Free</span>
               </div>
               <div className="pt-3 border-t border-stone-100 flex justify-between items-baseline">
                 <span className="font-semibold text-stone-900">Total</span>
@@ -300,31 +325,137 @@ export default function CartClient() {
               </div>
             </div>
 
-            <form onSubmit={handleCheckout} className="space-y-4">
-              <input
-                type="text"
-                required
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Full name"
-                className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
-              />
-              <input
-                type="email"
-                required
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                placeholder="Email for order confirmation"
-                className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
-              />
-              <input
-                type="text"
-                required
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-                placeholder="Shipping address (Street, City, State, ZIP)"
-                className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
-              />
+            <form onSubmit={handleCheckout} className="space-y-5">
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Full name"
+                  className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
+                />
+                <input
+                  type="email"
+                  required
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="Email for pickup confirmation"
+                  className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
+                />
+                <input
+                  type="tel"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="Phone number (optional, for pickup updates)"
+                  className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0]"
+                />
+              </div>
+
+              {/* Select Pickup Date */}
+              <div className="space-y-2.5 pt-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                  <Calendar size={13} className="text-[#7A5CD6]" />
+                  <span>Select Pickup Date</span>
+                </span>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {upcomingDates.map((d) => {
+                    const isSelected = activePickupDate === d.iso;
+                    return (
+                      <button
+                        key={d.iso}
+                        type="button"
+                        onClick={() => setPickupDate(d.iso)}
+                        className={`py-2 px-2.5 rounded-lg text-left transition cursor-pointer border ${
+                          isSelected
+                            ? 'bg-[#8B6FE0] border-[#8B6FE0] text-white shadow-2xs'
+                            : 'bg-[#F5F1FD] border-[#E6DDF9] text-stone-800 hover:bg-[#EAE2FB]'
+                        }`}
+                      >
+                        <span className="text-[11px] font-semibold block leading-tight">
+                          {d.shortDay}
+                        </span>
+                        <span
+                          className={`text-xs block ${
+                            isSelected ? 'text-[#F0E454] font-semibold' : 'text-stone-600'
+                          }`}
+                        >
+                          {d.shortDate}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <label htmlFor="pickup-custom-date" className="text-xs text-stone-500">
+                    Or choose another date
+                  </label>
+                  <input
+                    id="pickup-custom-date"
+                    type="date"
+                    required
+                    min={minDateIso || undefined}
+                    value={activePickupDate}
+                    onChange={(e) => setPickupDate(e.target.value)}
+                    className="py-1.5 px-2.5 rounded-md border border-stone-300 bg-white text-xs text-stone-900 focus:outline-none focus:border-[#8B6FE0]"
+                  />
+                </div>
+              </div>
+
+              {/* Select Pickup Time Slot */}
+              <div className="space-y-2.5 pt-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                  <Clock size={13} className="text-[#7A5CD6]" />
+                  <span>Select Pickup Time Slot</span>
+                </span>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Pickup Time Slot"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                >
+                  {PICKUP_TIME_SLOTS.map((slot) => {
+                    const isSelected = pickupTimeSlot === slot.id;
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setPickupTimeSlot(slot.id)}
+                        className={`py-2.5 px-3 rounded-lg text-left transition cursor-pointer border ${
+                          isSelected
+                            ? 'bg-[#8B6FE0] border-[#8B6FE0] text-white shadow-2xs'
+                            : 'bg-[#F5F1FD] border-[#E6DDF9] text-stone-800 hover:bg-[#EAE2FB]'
+                        }`}
+                      >
+                        <span className="text-xs font-semibold block">{slot.label}</span>
+                        <span
+                          className={`text-[11px] block ${
+                            isSelected ? 'text-[#F0E454]' : 'text-stone-500'
+                          }`}
+                        >
+                          {slot.period}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activePickupDate && selectedSlot && (
+                  <p className="text-xs text-stone-600 bg-[#FDF9E4] border border-[#E6DFC5] rounded-md px-3 py-2 flex items-center gap-2">
+                    <Clock size={13} className="text-[#5B8E33] shrink-0" />
+                    <span>
+                      Pickup window:{' '}
+                      <strong className="font-semibold text-stone-900">
+                        {formatPickupDate(activePickupDate)} &middot; {selectedSlot.label}
+                      </strong>
+                    </span>
+                  </p>
+                )}
+              </div>
 
               <div className="pt-2 space-y-3">
                 <label className="flex items-center gap-2 text-xs text-stone-800 font-medium cursor-pointer select-none">
@@ -359,10 +490,11 @@ export default function CartClient() {
 
               <button
                 type="submit"
-                className="w-full mt-2 py-3.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider transition cursor-pointer flex items-center justify-center gap-2"
+                disabled={!activePickupDate || !pickupTimeSlot}
+                className="w-full mt-2 py-3.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold uppercase tracking-wider transition cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShieldCheck size={16} />
-                <span>Place Order &bull; ${finalTotal.toFixed(2)}</span>
+                <span>Confirm Pickup Order &bull; ${finalTotal.toFixed(2)}</span>
               </button>
             </form>
           </div>

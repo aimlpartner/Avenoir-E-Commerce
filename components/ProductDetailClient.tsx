@@ -10,10 +10,13 @@ import {
   CheckCircle2,
   ChevronRight,
   RefreshCw,
+  MapPin,
 } from 'lucide-react';
-import { ProductItem, ProductVariant } from '@/lib/products';
+import { ProductItem, ProductVariant, formatPrice } from '@/lib/products';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
+
+const CORPORATE_QUICK_QUANTITIES = [12, 25, 50, 100];
 
 interface ProductDetailClientProps {
   product: ProductItem;
@@ -29,7 +32,8 @@ export default function ProductDetailClient({
   const [activeImage, setActiveImage] = useState<string>(
     product.variants[0]?.imageUrl || product.imageUrl
   );
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState<number>(product.isCustomOrder ? 12 : 1);
+  const [quantityInput, setQuantityInput] = useState<string>(product.isCustomOrder ? '12' : '1');
   const [customNote, setCustomNote] = useState('');
   const [addedSuccess, setAddedSuccess] = useState(false);
 
@@ -38,8 +42,11 @@ export default function ProductDetailClient({
       ? product.galleryImages
       : [product.imageUrl];
 
+  const effectiveQuantity = product.isCustomOrder
+    ? Math.max(1, parseInt(quantityInput, 10) || 1)
+    : quantity;
   const unitPrice = selectedVariant.price;
-  const lineTotal = unitPrice * quantity;
+  const lineTotal = unitPrice * effectiveQuantity;
 
   const handleSelectVariant = (variant: ProductVariant) => {
     setSelectedVariant(variant);
@@ -48,8 +55,13 @@ export default function ProductDetailClient({
     }
   };
 
+  const handleStepCustomQty = (delta: number) => {
+    const next = Math.max(1, effectiveQuantity + delta);
+    setQuantityInput(String(next));
+  };
+
   const handleAdd = () => {
-    addToCart(product, quantity, selectedVariant, customNote);
+    addToCart(product, effectiveQuantity, selectedVariant, customNote);
     setAddedSuccess(true);
     setTimeout(() => setAddedSuccess(false), 2500);
   };
@@ -128,60 +140,123 @@ export default function ProductDetailClient({
             {product.isSubscription && (
               <span className="text-sm font-medium text-[#7A5CD6]">/ month</span>
             )}
+            {product.isCustomOrder && (
+              <span className="text-sm font-medium text-[#7A5CD6]">/ jar</span>
+            )}
             <span className="text-xs text-stone-500 ml-1">&bull; {selectedVariant.weight}</span>
           </div>
 
           <p className="text-sm text-stone-700 leading-relaxed">{product.description}</p>
 
-          {/* Clean Hairline Option Selector (No Heavy Card Boxes) */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
-              {product.id === 'SB-HOLIDAY-BOX'
-                ? 'Select Holiday Edition'
-                : product.isSubscription
-                ? 'Select Monthly Plan'
-                : 'Select Option'}
-            </span>
-            <div className="divide-y divide-stone-200 border-y border-stone-200">
-              {product.variants.map((variant) => {
-                const isSelected = selectedVariant.id === variant.id;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => handleSelectVariant(variant)}
-                    className={`w-full py-3.5 px-2 text-left transition cursor-pointer flex items-center justify-between gap-3 ${
-                      isSelected ? 'bg-[#F5F1FD]' : 'hover:bg-[#FDF9E4]/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
+          {/* Cross-size link for standalone 1/2 lb and 1 lb jars */}
+          {product.id === 'SB-JAR-HALF-LB' && (
+            <Link
+              href="/products/SB-JAR-ONE-LB"
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A5CD6] hover:underline"
+            >
+              Looking for the larger 1 lb (16 oz) jar — $17.99 &rarr;
+            </Link>
+          )}
+          {product.id === 'SB-JAR-ONE-LB' && (
+            <Link
+              href="/products/SB-JAR-HALF-LB"
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A5CD6] hover:underline"
+            >
+              Looking for the smaller 1/2 lb (8 oz) jar — $8.99 &rarr;
+            </Link>
+          )}
+
+          {/* Custom Size Switch Buttons (Corporate) or Hairline Option Selector (Multi-variant) */}
+          {product.isCustomOrder ? (
+            <div className="space-y-2.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
+                Select Jar Size
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Jar Size"
+                className="p-1.5 rounded-xl bg-[#F5F1FD] border border-[#DFD5F7] grid grid-cols-2 gap-1.5"
+              >
+                {product.variants.map((variant) => {
+                  const isSelected = selectedVariant.id === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => handleSelectVariant(variant)}
+                      className={`py-3 px-4 rounded-lg text-left transition cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 ${
+                        isSelected
+                          ? 'bg-[#8B6FE0] text-white shadow-xs'
+                          : 'bg-transparent text-stone-700 hover:bg-white/70'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">{variant.shortLabel}</span>
                       <span
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                          isSelected ? 'border-[#8B6FE0]' : 'border-stone-300'
+                        className={`text-xs font-semibold ${
+                          isSelected ? 'text-[#F0E454]' : 'text-[#6E52C4]'
                         }`}
                       >
-                        {isSelected && <span className="w-2 h-2 rounded-full bg-[#8B6FE0]" />}
+                        {formatPrice(variant.price)} / jar
                       </span>
-                      <div className="min-w-0">
-                        <span className="text-sm font-medium text-stone-900 block">
-                          {variant.label}
-                        </span>
-                        {variant.badge && (
-                          <span className="text-[11px] font-semibold text-[#5B8E33] block">
-                            {variant.badge}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-sm font-semibold text-stone-900 shrink-0">
-                      ${variant.price.toFixed(0)}
-                      {product.isSubscription ? '/mo' : ''}
-                    </span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : product.variants.length > 1 ? (
+            <div className="space-y-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block">
+                {product.id === 'SB-HOLIDAY-BOX'
+                  ? 'Select Holiday Edition'
+                  : product.isSubscription
+                  ? 'Select Monthly Plan'
+                  : 'Select Option'}
+              </span>
+              <div className="divide-y divide-stone-200 border-y border-stone-200">
+                {product.variants.map((variant) => {
+                  const isSelected = selectedVariant.id === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => handleSelectVariant(variant)}
+                      className={`w-full py-3.5 px-2 text-left transition cursor-pointer flex items-center justify-between gap-3 ${
+                        isSelected ? 'bg-[#F5F1FD]' : 'hover:bg-[#FDF9E4]/60'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            isSelected ? 'border-[#8B6FE0]' : 'border-stone-300'
+                          }`}
+                        >
+                          {isSelected && <span className="w-2 h-2 rounded-full bg-[#8B6FE0]" />}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="text-sm font-medium text-stone-900 block">
+                            {variant.label}
+                          </span>
+                          {variant.badge && (
+                            <span className="text-[11px] font-semibold text-[#5B8E33] block">
+                              {variant.badge}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <span className="text-sm font-semibold text-stone-900 shrink-0">
+                        {formatPrice(variant.price)}
+                        {product.isSubscription ? '/mo' : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
           {/* Optional Custom Note — Clean Underline Input */}
           {product.allowsCustomNote && (
@@ -206,26 +281,88 @@ export default function ProductDetailClient({
 
           {/* Quantity & Add to Bag */}
           <div className="pt-1 space-y-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="flex items-center justify-between border border-stone-300 rounded-md px-2 sm:w-32 h-12">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                  className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
-                  aria-label="Decrease quantity"
+            {product.isCustomOrder && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="detail-custom-quantity"
+                  className="text-xs font-semibold uppercase tracking-wider text-stone-500 block"
                 >
-                  <Minus size={15} />
-                </button>
-                <span className="font-semibold text-sm text-stone-900 px-2">{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((prev) => prev + 1)}
-                  className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={15} />
-                </button>
+                  Quantity
+                </label>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {CORPORATE_QUICK_QUANTITIES.map((qty) => {
+                    const isMatch = effectiveQuantity === qty;
+                    return (
+                      <button
+                        key={qty}
+                        type="button"
+                        onClick={() => setQuantityInput(String(qty))}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                          isMatch
+                            ? 'bg-[#8B6FE0] text-white shadow-2xs'
+                            : 'bg-[#F5F1FD] text-stone-700 hover:bg-[#EAE2FB] hover:text-[#6E52C4]'
+                        }`}
+                      >
+                        {qty} jars
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {product.isCustomOrder ? (
+                <div className="flex items-center justify-between border border-stone-300 rounded-md px-2 sm:w-40 h-12">
+                  <button
+                    type="button"
+                    onClick={() => handleStepCustomQty(-1)}
+                    className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={15} />
+                  </button>
+                  <input
+                    id="detail-custom-quantity"
+                    type="number"
+                    min={1}
+                    max={10000}
+                    inputMode="numeric"
+                    value={quantityInput}
+                    onChange={(e) => setQuantityInput(e.target.value)}
+                    onBlur={() => setQuantityInput(String(effectiveQuantity))}
+                    className="w-16 text-center font-semibold text-sm text-stone-900 bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleStepCustomQty(1)}
+                    className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={15} />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between border border-stone-300 rounded-md px-2 sm:w-32 h-12">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                    className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={15} />
+                  </button>
+                  <span className="font-semibold text-sm text-stone-900 px-2">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((prev) => prev + 1)}
+                    className="w-8 h-8 flex items-center justify-center text-stone-600 hover:text-stone-950 transition cursor-pointer"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={15} />
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -249,6 +386,14 @@ export default function ProductDetailClient({
                 <span>Added to your shopping bag.</span>
               </p>
             )}
+
+            <p className="text-xs text-stone-500 flex items-center gap-1.5">
+              <MapPin size={13} className="text-[#5B8E33] shrink-0" />
+              <span>
+                Local pickup only at Madisonville Apiary, Basking Ridge, NJ &mdash; choose your
+                pickup time slot at checkout.
+              </span>
+            </p>
 
             {product.id === 'SB-CORPORATE-GLASS' && (
               <p className="text-xs text-stone-500">

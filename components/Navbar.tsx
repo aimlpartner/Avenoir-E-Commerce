@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { ShoppingBag, Search, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '@/context/CartContext';
-import { PRODUCTS } from '@/lib/products';
+import { PRODUCTS, formatPrice } from '@/lib/products';
 import BrandLogo from '@/components/BrandLogo';
 
 const NAV_LINKS = [
@@ -233,7 +233,9 @@ export default function Navbar() {
                                   <p className="text-xs text-stone-500 truncate">{product.subtitle}</p>
                                 </div>
                                 <span className="font-semibold text-sm text-stone-900 shrink-0">
-                                  From ${product.price.toFixed(0)}
+                                  {product.maxPrice && product.maxPrice > product.price
+                                    ? `From ${formatPrice(product.price)}`
+                                    : formatPrice(product.price)}
                                   {product.isSubscription ? '/mo' : ''}
                                 </span>
                               </Link>

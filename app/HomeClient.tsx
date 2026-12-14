@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Mail, Check } from 'lucide-react';
-import { MAIN_PRODUCTS, SPECIALTY_PRODUCTS } from '@/lib/products';
+import { PRODUCTS, MAIN_PRODUCTS, SPECIALTY_PRODUCTS } from '@/lib/products';
 import { HERO_WALL_CLIPS } from '@/lib/apiaryVideos';
 import ProductCard from '@/components/ProductCard';
 import BrandLogo from '@/components/BrandLogo';
@@ -72,8 +72,8 @@ export default function HomeClient() {
 
             <p className="text-sm sm:text-base text-stone-200 max-w-lg mx-auto lg:mx-0 leading-relaxed">
               1/2 lb &amp; 1 lb jars, 3-jar combos, holiday editions, event favors, kids bear
-              bottles, corporate glass, and monthly delivery — straight from Madisonville Apiary in
-              Basking Ridge, NJ.
+              bottles, corporate glass, and monthly club — available for local pickup from
+              Madisonville Apiary in Basking Ridge, NJ.
             </p>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
@@ -99,7 +99,7 @@ export default function HomeClient() {
             {/* Left Stack: Everyday Jars + Event Favors */}
             <div className="col-span-5 flex flex-col gap-2.5 sm:gap-3">
               <Link
-                href="/products/SB-JAR-SINGLE"
+                href="/shop?cat=jars"
                 prefetch={true}
                 className="group relative aspect-5/6 w-full rounded-xl overflow-hidden bg-stone-900 shadow-lg"
                 aria-label="Shop 1/2 lb and 1 lb Raw Wildflower Honey Jars"
@@ -200,12 +200,12 @@ export default function HomeClient() {
             prefetch={true}
             className="text-xs sm:text-sm font-medium text-stone-700 hover:text-[#7A5CD6] flex items-center gap-1.5 transition shrink-0 group font-serif"
           >
-            <span>View All (7)</span>
+            <span>View All ({PRODUCTS.length})</span>
             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           {MAIN_PRODUCTS.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -70,7 +70,7 @@ const SLIDES: SlideItem[] = [
     subtitle:
       'Harvested in Basking Ridge, NJ. Available as single jars or 3-jar family combos.',
     ctaLabel: 'Shop Jars',
-    ctaHref: '/products/SB-JAR-SINGLE',
+    ctaHref: '/shop?cat=jars',
     images: [
       {
         src: '/media/products/beeproduct_0.5lbs.jpeg',

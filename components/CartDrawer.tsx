@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { X, Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '@/context/CartContext';
+import { PICKUP_TIME_SLOTS, formatPickupDate } from '@/lib/pickupSlots';
 import BrandLogo from '@/components/BrandLogo';
 
 export default function CartDrawer() {
@@ -16,12 +17,13 @@ export default function CartDrawer() {
     updateQuantity,
     removeFromCart,
     cartSubtotal,
-    freeShippingThreshold,
+    pickupDate,
+    pickupTimeSlot,
   } = useCart();
 
   const totalItems = cartItems.reduce((acc, i) => acc + i.quantity, 0);
-  const hasUnlockedFreeShipping = cartSubtotal >= freeShippingThreshold;
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - cartSubtotal);
+  const selectedSlot =
+    PICKUP_TIME_SLOTS.find((slot) => slot.id === pickupTimeSlot) || PICKUP_TIME_SLOTS[0];
 
   return (
     <AnimatePresence>
@@ -54,11 +56,9 @@ export default function CartDrawer() {
                     </span>
                   </h3>
                   <p className="text-xs text-stone-500 font-serif mt-0.5">
-                    {cartItems.length === 0
-                      ? 'Free shipping on orders over $60'
-                      : hasUnlockedFreeShipping
-                      ? 'Free shipping unlocked'
-                      : `Add $${remainingForFreeShipping.toFixed(2)} for free shipping`}
+                    {pickupDate
+                      ? `${formatPickupDate(pickupDate)} · ${selectedSlot.label}`
+                      : 'Local pickup only · Basking Ridge, NJ (Free)'}
                   </p>
                 </div>
               </div>
@@ -189,17 +189,15 @@ export default function CartDrawer() {
                     <span className="font-semibold text-stone-900">${cartSubtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Shipping</span>
-                    <span className="font-semibold text-stone-900">
-                      {hasUnlockedFreeShipping ? 'Free' : '$8.00'}
-                    </span>
+                    <span>Local Pickup</span>
+                    <span className="font-semibold text-[#5B8E33]">Free</span>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-stone-100 flex justify-between items-baseline">
                   <span className="font-serif text-base text-stone-900">Total</span>
                   <span className="text-xl font-semibold text-stone-900">
-                    ${(cartSubtotal + (hasUnlockedFreeShipping ? 0 : 8)).toFixed(2)}
+                    ${cartSubtotal.toFixed(2)}
                   </span>
                 </div>
 
@@ -209,7 +207,7 @@ export default function CartDrawer() {
                   onClick={() => setIsCartOpen(false)}
                   className="w-full py-3.5 rounded-lg bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>Choose Pickup Slot &amp; Checkout</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
