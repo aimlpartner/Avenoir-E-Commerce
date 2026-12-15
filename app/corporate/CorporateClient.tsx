@@ -27,6 +27,8 @@ export default function CorporateClient() {
   const [estimatedQty, setEstimatedQty] = useState('50+');
   const [inquiryNotes, setInquiryNotes] = useState('');
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [inquiryError, setInquiryError] = useState<string | null>(null);
 
   const parsedQty = Math.max(1, parseInt(quantityInput, 10) || 1);
   const total = selectedVariant.price * parsedQty;
@@ -45,10 +47,37 @@ export default function CorporateClient() {
     setTimeout(() => setAddedSuccess(false), 2500);
   };
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (contactName.trim() && contactEmail.trim()) {
+    if (!contactName.trim() || !contactEmail.trim() || inquirySubmitting) return;
+
+    setInquirySubmitting(true);
+    setInquiryError(null);
+
+    try {
+      const response = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contactName,
+          contactEmail,
+          companyName,
+          estimatedQty,
+          inquiryNotes,
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setInquiryError(data.error || 'Unable to submit inquiry. Please try again.');
+        return;
+      }
+
       setInquirySubmitted(true);
+    } catch {
+      setInquiryError('Network error while submitting inquiry. Please try again.');
+    } finally {
+      setInquirySubmitting(false);
     }
   };
 
@@ -377,12 +406,22 @@ export default function CorporateClient() {
                 className="w-full py-2.5 border-b border-stone-300 bg-transparent text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[#8B6FE0] resize-none"
               />
 
+              {inquiryError && (
+                <p
+                  role="alert"
+                  className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2"
+                >
+                  {inquiryError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="px-7 py-3 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider transition inline-flex items-center gap-2 cursor-pointer"
+                disabled={inquirySubmitting}
+                className="px-7 py-3 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold uppercase tracking-wider transition inline-flex items-center gap-2 cursor-pointer"
               >
                 <Send size={14} />
-                <span>Send Inquiry</span>
+                <span>{inquirySubmitting ? 'Sending...' : 'Send Inquiry'}</span>
               </button>
             </form>
           )}

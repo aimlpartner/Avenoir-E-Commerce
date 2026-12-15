@@ -7,12 +7,35 @@ import BrandLogo from '@/components/BrandLogo';
 export default function Footer() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newsletterEmail.trim()) {
+    if (!newsletterEmail.trim() || newsletterSubmitting) return;
+
+    setNewsletterSubmitting(true);
+    setNewsletterError(null);
+
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail, source: 'footer' }),
+      });
+      const data = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setNewsletterError(data.error || 'Unable to subscribe. Please try again.');
+        return;
+      }
+
       setNewsletterSubscribed(true);
       setNewsletterEmail('');
+    } catch {
+      setNewsletterError('Network error. Please try again.');
+    } finally {
+      setNewsletterSubmitting(false);
     }
   };
 
@@ -120,10 +143,16 @@ export default function Footer() {
                 />
                 <button
                   type="submit"
-                  className="w-full py-2 bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white text-xs font-semibold uppercase tracking-wider rounded transition cursor-pointer"
+                  disabled={newsletterSubmitting}
+                  className="w-full py-2 bg-[#8B6FE0] hover:bg-[#7A5CD6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold uppercase tracking-wider rounded transition cursor-pointer"
                 >
-                  Join
+                  {newsletterSubmitting ? 'Joining...' : 'Join'}
                 </button>
+                {newsletterError && (
+                  <p role="alert" className="text-[11px] text-rose-300">
+                    {newsletterError}
+                  </p>
+                )}
               </form>
             )}
           </div>

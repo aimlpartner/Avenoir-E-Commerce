@@ -15,11 +15,34 @@ import LineupSlider from '@/components/LineupSlider';
 export default function HomeClient() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSuccess, setNewsletterSuccess] = useState(false);
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newsletterEmail.trim()) {
+    if (!newsletterEmail.trim() || newsletterSubmitting) return;
+
+    setNewsletterSubmitting(true);
+    setNewsletterError(null);
+
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail, source: 'home' }),
+      });
+      const data = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setNewsletterError(data.error || 'Unable to join list. Please try again.');
+        return;
+      }
+
       setNewsletterSuccess(true);
+    } catch {
+      setNewsletterError('Network error while subscribing. Please try again.');
+    } finally {
+      setNewsletterSubmitting(false);
     }
   };
 
@@ -293,11 +316,17 @@ export default function HomeClient() {
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] text-white font-semibold text-xs uppercase tracking-wider transition cursor-pointer whitespace-nowrap"
+                  disabled={newsletterSubmitting}
+                  className="px-5 py-2.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs uppercase tracking-wider transition cursor-pointer whitespace-nowrap"
                 >
-                  Join List
+                  {newsletterSubmitting ? 'Joining...' : 'Join List'}
                 </button>
               </form>
+            )}
+            {newsletterError && (
+              <p role="alert" className="text-xs text-rose-700 mt-2">
+                {newsletterError}
+              </p>
             )}
           </div>
         </div>

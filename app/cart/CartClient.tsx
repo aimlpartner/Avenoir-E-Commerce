@@ -54,6 +54,8 @@ export default function CartClient() {
   const [isGift, setIsGift] = useState(false);
   const [giftRecipientName, setGiftRecipientName] = useState('');
   const [giftNote, setGiftNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const upcomingDates = useMemo(() => (isClient ? getUpcomingPickupDates(6) : []), [isClient]);
   const minDateIso = useMemo(() => (isClient ? getLocalIsoDate(new Date()) : ''), [isClient]);
@@ -62,15 +64,51 @@ export default function CartClient() {
     PICKUP_TIME_SLOTS.find((slot) => slot.id === pickupTimeSlot) || PICKUP_TIME_SLOTS[0];
   const finalTotal = cartSubtotal;
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activePickupDate || !selectedSlot) return;
-    const randomOrder = `SB-${Math.floor(10000 + Math.random() * 90000)}`;
-    setOrderNumber(randomOrder);
-    setConfirmedPickupDate(formatPickupDate(activePickupDate));
-    setConfirmedPickupSlot(selectedSlot.label);
-    setCheckoutComplete(true);
-    clearCart();
+    if (!activePickupDate || !selectedSlot || submitting) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName,
+          customerEmail,
+          customerPhone,
+          pickupDate: activePickupDate,
+          pickupTimeSlot: selectedSlot.id,
+          isGift,
+          giftRecipientName,
+          giftNote,
+          items: cartItems,
+        }),
+      });
+
+      const data = (await response.json()) as {
+        error?: string;
+        orderNumber?: string;
+        pickupTimeSlotLabel?: string;
+      };
+
+      if (!response.ok || !data.orderNumber) {
+        setSubmitError(data.error || 'Unable to confirm your pickup order. Please try again.');
+        return;
+      }
+
+      setOrderNumber(data.orderNumber);
+      setConfirmedPickupDate(formatPickupDate(activePickupDate));
+      setConfirmedPickupSlot(data.pickupTimeSlotLabel || selectedSlot.label);
+      setCheckoutComplete(true);
+      clearCart();
+    } catch {
+      setSubmitError('Network error while saving your pickup order. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (checkoutComplete) {
@@ -488,13 +526,26 @@ export default function CartClient() {
                 )}
               </div>
 
+              {submitError && (
+                <p
+                  role="alert"
+                  className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2"
+                >
+                  {submitError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                disabled={!activePickupDate || !pickupTimeSlot}
+                disabled={!activePickupDate || !pickupTimeSlot || submitting}
                 className="w-full mt-2 py-3.5 rounded-md bg-[#8B6FE0] hover:bg-[#7A5CD6] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold uppercase tracking-wider transition cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShieldCheck size={16} />
-                <span>Confirm Pickup Order &bull; ${finalTotal.toFixed(2)}</span>
+                <span>
+                  {submitting
+                    ? 'Confirming Pickup Order...'
+                    : `Confirm Pickup Order • $${finalTotal.toFixed(2)}`}
+                </span>
               </button>
             </form>
           </div>
